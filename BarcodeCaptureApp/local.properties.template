@@ -1,0 +1,29 @@
+# ============================================================
+# LOCAL.PROPERTIES TEMPLATE
+# Copy this file to local.properties and update the paths
+# ============================================================
+
+# Android SDK Location
+# Windows example:
+# sdk.dir=C\:\\Users\\YourUsername\\AppData\\Local\\Android\\Sdk
+# macOS/Linux example:
+# sdk.dir=/Users/yourusername/Library/Android/sdk
+sdk.dir=
+
+# NDK Location (optional - Gradle will use default if not specified)
+# Windows example:
+# ndk.dir=C\:\\Users\\YourUsername\\AppData\\Local\\Android\\Sdk\\ndk\\25.2.9519653
+# macOS/Linux example:
+# ndk.dir=/Users/yourusername/Library/Android/sdk/ndk/25.2.9519653
+ndk.dir=
+
+# OpenCV SDK Location (REQUIRED for NDK build)
+# Download from: https://opencv.org/releases/
+# Extract and point to the SDK directory
+# Windows example:
+# opencv.dir=C\:\\OpenCV-android-sdk
+# macOS/Linux example:
+# opencv.dir=/opt/OpenCV-android-sdk
+opencv.dir=
+
+# Alternative: Set as environment variable OPENCV_DIR instead of using this property

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Theme Colors -->
+    
+    <!-- Background colors -->
+    <color name="background_main">#141419</color>
+    <color name="background_panel">#1E1E23</color>
+    <color name="background_card">#2D2D35</color>
+    <color name="background_dark">#0A0A0F</color>
+    
+    <!-- Accent colors -->
+    <color name="cyan_accent">#00BEFF</color>
+    <color name="cyan_light">#33CCFF</color>
+    <color name="cyan_dark">#0099CC</color>
+    
+    <!-- Status colors -->
+    <color name="success_green">#00C853</color>
+    <color name="warning_orange">#FF9800</color>
+    <color name="error_red">#FF5050</color>
+    
+    <!-- Text colors -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="text_muted">#6E6E73</color>
+    
+    <!-- Border colors -->
+    <color name="border_light">#3A3A42</color>
+    <color name="border_dark">#1F1F25</color>
+    
+    <!-- Input field colors -->
+    <color name="input_background">#25252D</color>
+    <color name="input_border">#3A3A42</color>
+    <color name="input_focused">#00BEFF</color>
+    
+    <!-- Progress bar -->
+    <color name="progress_background">#2D2D35</color>
+    <color name="progress_foreground">#00BEFF</color>
+</resources>

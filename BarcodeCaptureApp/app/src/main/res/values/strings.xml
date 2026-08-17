@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Barcode Capture</string>
+    <string name="connect_bluetooth">Connect Bluetooth</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="current_id">Current ID</string>
+    <string name="next_id">Next ID</string>
+    <string name="sticky_metadata">Sticky Metadata (JSON)</string>
+    <string name="camera_settings">Camera Settings</string>
+    <string name="iso">ISO</string>
+    <string name="exposure">Exposure Time</string>
+    <string name="focus">Focus Distance</string>
+    <string name="white_balance">White Balance</string>
+    <string name="capture">Capture</string>
+    <string name="auto_crop_enabled">Auto-Crop Enabled</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connected">Connected</string>
+    <string name="permission_required">Permission Required</string>
+    <string name="camera_permission_rationale">Camera permission is required to capture images.</string>
+    <string name="bluetooth_permission_rationale">Bluetooth permission is required to connect to the PC app.</string>
+    <string name="grant">Grant</string>
+    <string name="cancel">Cancel</string>
+    <string name="error_openvc_init">Failed to initialize OpenCV native library</string>
+    <string name="error_camera_open">Failed to open camera</string>
+    <string name="error_bluetooth_connect">Failed to connect via Bluetooth</string>
+</resources>
