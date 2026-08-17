@@ -1,9 +1,65 @@
-.venv/
-node_modules/
+```
+# Build outputs
+app/build/
+build/
 dist/
+target/
+
+# Gradle
+.gradle/
+*.gradle
+
+# Android specific
+*.apk
+*.aar
+*.so
+local.properties
+captures/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Temp files
+*.tmp
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Python (if any Python components)
 __pycache__/
-.pytest_cache/
-.ruff_cache/
-data/
 *.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+*.so
+.Python
+*.egg-info/
+.eggs/
+.coverage
+coverage/
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# OS generated files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+```
