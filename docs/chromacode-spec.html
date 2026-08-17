@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHROMACODE v1.0 — Technical Specification</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#060A0E;
+  --surface:#0C1218;
+  --surface2:#111820;
+  --border:#1C2830;
+  --border2:#243040;
+  --text:#BDD0E0;
+  --dim:#4A6880;
+  --accent:#08D8E4;
+  --c0:#0D0D0D;--c1:#F0F0F0;--c2:#E8281E;--c3:#1EC022;
+  --c4:#1E3DE8;--c5:#F0D010;--c6:#0CD8E0;--c7:#D81CD0;
+}
+
+body{
+  font-family:'IBM Plex Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;line-height:1.65;
+}
+
+/* scanline texture */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.06) 3px,rgba(0,0,0,.06) 4px);
+}
+
+/* subtle grid bg */
+.grid-bg{
+  background-image:
+    linear-gradient(rgba(8,216,228,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(8,216,228,.03) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+
+.wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+
+/* ── HEADER ── */
+header{
+  padding:52px 0 36px;
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+header::before{
+  content:'';position:absolute;
+  top:-60px;right:-80px;width:320px;height:320px;
+  background:radial-gradient(circle,rgba(8,216,228,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;
+  letter-spacing:.18em;color:var(--bg);
+  background:var(--accent);padding:3px 10px;border-radius:1px;
+  margin-bottom:18px;text-transform:uppercase;
+}
+
+h1.logo{
+  font-family:'Orbitron',monospace;font-weight:900;
+  font-size:clamp(2.2rem,6vw,4.2rem);letter-spacing:.3em;
+  background:linear-gradient(135deg,var(--c6) 0%,var(--c2) 30%,var(--c5) 65%,var(--c7) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;line-height:1;
+}
+
+.tagline{font-size:12px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-weight:300}
+
+.meta-row{
+  display:flex;gap:24px;margin-top:20px;flex-wrap:wrap;
+}
+.meta-item{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);
+  display:flex;align-items:center;gap:6px;
+}
+.meta-item::before{content:'·';color:var(--accent)}
+
+/* ── SECTION ── */
+section{
+  padding:44px 0;border-bottom:1px solid var(--border);
+  animation:fadeUp .6s ease both;
+}
+section:nth-child(1){animation-delay:.05s}
+section:nth-child(2){animation-delay:.1s}
+section:nth-child(3){animation-delay:.15s}
+section:nth-child(4){animation-delay:.2s}
+section:nth-child(5){animation-delay:.25s}
+section:nth-child(6){animation-delay:.3s}
+section:nth-child(7){animation-delay:.35s}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.sec-label{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  letter-spacing:.22em;color:var(--accent);text-transform:uppercase;
+  margin-bottom:6px;
+}
+
+h2{
+  font-family:'Orbitron',monospace;font-weight:600;
+  font-size:1rem;letter-spacing:.12em;color:var(--text);
+  margin-bottom:22px;
+}
+
+/* ── TWO COL ── */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+
+@media(max-width:680px){.two,.three{grid-template-columns:1fr}}
+
+/* ── CANVASES ── */
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+
+.canvas-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.canvas-border{
+  border:1px solid var(--border2);padding:6px;background:var(--surface);
+  border-radius:2px;
+  box-shadow:0 0 40px rgba(8,216,228,.06),0 4px 20px rgba(0,0,0,.4);
+  position:relative;
+}
+.canvas-border::after{
+  content:'';position:absolute;inset:0;
+  box-shadow:inset 0 0 0 1px rgba(8,216,228,.05);
+  pointer-events:none;border-radius:2px;
+}
+.cap{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--dim);text-align:center;letter-spacing:.1em;text-transform:uppercase;
+}
+
+/* ── PALETTE ── */
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.swatch .color{height:36px;border-radius:2px;border:1px solid rgba(255,255,255,.07)}
+.swatch .info{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--dim);margin-top:5px;line-height:1.5;
+}
+.swatch .info .cid{color:var(--accent);font-weight:600}
+
+/* ── SPEC CARDS ── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-left:2px solid var(--accent);
+  padding:12px 16px;border-radius:1px;margin-bottom:10px;
+}
+.card-k{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:.08em;margin-bottom:4px;text-transform:uppercase}
+.card-v{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text);font-weight:500}
+
+.card-sm{
+  background:var(--surface);border:1px solid var(--border);
+  border-top:2px solid var(--accent);
+  padding:14px 16px;border-radius:1px;
+}
+.card-sm .k{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.card-sm .v{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text);font-weight:500}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:11px}
+thead tr{border-bottom:1px solid var(--accent)}
+th{text-align:left;padding:8px 10px;font-size:9px;letter-spacing:.12em;color:var(--accent);font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(8,216,228,.03)}
+.num{color:var(--c5)}
+.hi{color:var(--accent);font-weight:600}
+.cap-note{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);margin-top:10px}
+
+/* ── PIPELINE ── */
+.pipe-col{display:flex;flex-direction:column}
+.pipe-col-head{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+
+.pstep{display:flex;gap:0;align-items:stretch}
+.pnum{
+  font-family:'Orbitron',monospace;font-size:9px;color:var(--accent);
+  width:24px;flex-shrink:0;padding-top:10px;letter-spacing:.05em;
+}
+.pline{width:1px;background:var(--border2);margin:0 12px;flex-shrink:0}
+.pbody{padding:8px 0;flex:1}
+.pname{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text);font-weight:600;margin-bottom:2px}
+.pdesc{font-size:11px;color:var(--dim);line-height:1.5}
+
+/* ── LEGEND ── */
+.legend{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.li{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.dot{width:12px;height:12px;border-radius:1px;flex-shrink:0}
+
+/* ── FOOTER ── */
+footer{
+  padding:28px 0;text-align:center;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;
+  color:var(--dim);letter-spacing:.15em;text-transform:uppercase;
+}
+
+p.body{font-size:13px;color:var(--dim);line-height:1.8;margin-bottom:16px}
+strong.hl{color:var(--text);font-weight:500}
+</style>
+</head>
+<body class="grid-bg">
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="badge">Open Specification · v1.0 · March 2026</div>
+  <h1 class="logo">CHROMACODE</h1>
+  <p class="tagline">High-Capacity Color Matrix Barcode for Air-Gap Screen-to-Camera Transmission</p>
+  <div class="meta-row">
+    <div class="meta-item">8-color · 3 bits/cell</div>
+    <div class="meta-item">Reed-Solomon ECC</div>
+    <div class="meta-item">32×32 to 96×96 cells</div>
+    <div class="meta-item">Up to 3,195 raw bytes/frame</div>
+    <div class="meta-item">Multi-frame streaming</div>
+  </div>
+</header>
+
+<!-- §1 SYMBOL ANATOMY -->
+<section>
+  <div class="sec-label">§ 01</div>
+  <h2>SYMBOL ANATOMY</h2>
+  <div class="two">
+    <div class="canvas-wrap">
+      <div class="canvas-border">
+        <canvas id="bc"></canvas>
+      </div>
+      <div class="cap">V1 · 32×32 · Demo Symbol (M ECC · Mask 0)</div>
+    </div>
+    <div>
+      <p class="body">A CHROMACODE symbol is a square matrix of <strong class="hl">color cells</strong>, each encoding exactly <strong class="hl">3 bits</strong> via one of 8 maximally-separated sRGB primaries. The symbol grid is divided into four structural zones plus a data region:</p>
+      <div class="card"><div class="card-k">Finder Patterns × 3</div><div class="card-v">7×7 cells · Top-left, Top-right, Bottom-left corners</div></div>
+      <div class="card"><div class="card-k">Calibration Patch × 1</div><div class="card-v">7×7 cells · Bottom-right · All 8 colors in fixed diagonal</div></div>
+      <div class="card"><div class="card-k">Timing Strips</div><div class="card-v">Row 7 + Col 7 · Alternating Black / White between finders</div></div>
+      <div class="card"><div class="card-k">Format Information</div><div class="card-v">6 cells · Version (2 bits) · ECC level (2 bits) · Mask ID (2 bits)</div></div>
+      <div class="card" style="border-left-color:var(--c5)"><div class="card-k">Data + ECC Region</div><div class="card-v">~744 cells (V1) · Row-major fill · Reed-Solomon protected</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- §2 COLOR PALETTE -->
+<section>
+  <div class="sec-label">§ 02</div>
+  <h2>COLOR PALETTE — 8 COLORS · 3 BITS PER CELL</h2>
+  <p class="body">Eight sRGB reference colors chosen to maximize minimum pairwise Euclidean distance in RGB space (min Δ ≥ 180). These pure primaries and secondaries remain discriminable under JPEG compression, screen gamma drift (γ 2.0–2.4), and typical indoor ambient contamination.</p>
+  <div class="palette" id="palette"></div>
+  <p class="body" style="margin-top:16px;font-size:12px">Color values are defined in sRGB. Implementations may apply per-capture affine correction derived from the calibration patch. The encoding order (0–7) maps directly to 3-bit binary (000–111).</p>
+</section>
+
+<!-- §3 FINDER PATTERN -->
+<section>
+  <div class="sec-label">§ 03</div>
+  <h2>FINDER PATTERN</h2>
+  <div class="two">
+    <div>
+      <div class="canvas-wrap" style="align-items:flex-start">
+        <div class="canvas-border" style="padding:8px">
+          <canvas id="fp"></canvas>
+        </div>
+        <div class="cap">7×7 · Concentric structure</div>
+      </div>
+      <div class="legend">
+        <div class="li"><div class="dot" style="background:#E8281E"></div>Outer ring (7×7): Signal Red — maximally detectable edge</div>
+        <div class="li"><div class="dot" style="background:#0D0D0D;border:1px solid #333"></div>Inner ring (5×5): Ink Black — dark separator</div>
+        <div class="li"><div class="dot" style="background:#F0F0F0;border:1px solid #555"></div>Middle ring (3×3): Paper White — bright fill</div>
+        <div class="li"><div class="dot" style="background:#1E3DE8"></div>Center cell (1×1): Royal Blue — orientation reference pixel</div>
+      </div>
+    </div>
+    <div>
+      <p class="body">Three identical finder patterns anchor the symbol at <strong class="hl">top-left, top-right, and bottom-left</strong>. Their concentric red-black-white-blue structure is detectable with a simple 7×7 convolution kernel matched to the pattern — no threshold tuning needed.</p>
+      <p class="body">The asymmetric three-corner placement (bottom-right holds the calibration patch) encodes orientation <strong class="hl">unambiguously at any rotation</strong>. Decoders identify all four corners, classify by structure, and assign roles without ambiguity.</p>
+      <p class="body">The <strong class="hl" style="color:var(--c4)">Royal Blue center pixel</strong> is the only Blue cell guaranteed unique in the symbol. It enables sub-cell registration verification and serves as a final alignment anchor before color sampling begins.</p>
+      <div class="card"><div class="card-k">Detection Algorithm</div><div class="card-v">Canny edge → find red border square → verify concentric structure → locate 3 finders → compute homography → unwarp</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- §4 CALIBRATION PATCH -->
+<section>
+  <div class="sec-label">§ 04</div>
+  <h2>CALIBRATION PATCH</h2>
+  <div class="two">
+    <div>
+      <p class="body">The bottom-right 7×7 region is a fixed <strong class="hl">spectral calibration patch</strong> containing all 8 palette colors in a known diagonal arrangement (cell[r][c] = (r·3 + c·5) % 8, with a distinctive alternating Black/White outer border to distinguish it from finder patterns).</p>
+      <p class="body">At decode time, the decoder samples all 49 patch cells, identifies the 8 unique color positions, and computes a <strong class="hl">per-channel affine transform</strong> from sampled RGB values to reference values. This corrects for screen white-balance variation, gamma mismatch, ambient light color cast, and camera response curves — per frame, adaptively.</p>
+      <div class="card"><div class="card-k">Correction Model</div><div class="card-v">R′ = a₀R + b₀ · G′ = a₁G + b₁ · B′ = a₂B + b₂</div></div>
+      <div class="card"><div class="card-k">After Correction</div><div class="card-v">Nearest-neighbor classify in corrected RGB → color index 0–7</div></div>
+    </div>
+    <div class="canvas-wrap">
+      <div class="canvas-border" style="padding:8px">
+        <canvas id="cal"></canvas>
+      </div>
+      <div class="cap">Calibration Patch · 7×7 · All 8 colors</div>
+    </div>
+  </div>
+</section>
+
+<!-- §5 VERSIONS & CAPACITY -->
+<section>
+  <div class="sec-label">§ 05</div>
+  <h2>VERSIONS & CAPACITY</h2>
+  <table>
+    <thead><tr>
+      <th>VER</th><th>GRID</th><th>REC. CELL</th>
+      <th>DATA CELLS</th><th>RAW BYTES</th>
+      <th>L 7% ECC</th><th>M 15% ECC</th><th>Q 25% ECC</th><th>H 33% ECC</th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="hi">V1</td><td class="num">32×32</td><td>12 px</td><td class="num">744</td><td class="num">279</td><td class="num">259</td><td class="num">237</td><td class="num">209</td><td class="num">187</td></tr>
+      <tr><td class="hi">V2</td><td class="num">48×48</td><td>10 px</td><td class="num">1,960</td><td class="num">735</td><td class="num">683</td><td class="num">624</td><td class="num">551</td><td class="num">492</td></tr>
+      <tr><td class="hi">V3</td><td class="num">64×64</td><td>8 px</td><td class="num">3,672</td><td class="num">1,377</td><td class="num">1,280</td><td class="num">1,170</td><td class="num">1,033</td><td class="num">923</td></tr>
+      <tr><td class="hi">V4</td><td class="num">96×96</td><td>6 px</td><td class="num">8,520</td><td class="num">3,195</td><td class="num">2,971</td><td class="num">2,716</td><td class="num">2,396</td><td class="num">2,141</td></tr>
+    </tbody>
+  </table>
+  <p class="cap-note">* Recommended minimum cell sizes for 1080p display captured at 0.3–0.8m. For multi-frame streaming, the frame index and total count are embedded in format info cells. Unlimited data size is achievable by sequencing symbols at 5–30 fps.</p>
+</section>
+
+<!-- §6 ENCODING PIPELINE -->
+<section>
+  <div class="sec-label">§ 06</div>
+  <h2>ENCODE / DECODE PIPELINE</h2>
+  <div class="two">
+    <div class="pipe-col">
+      <div class="pipe-col-head">→ Encoding</div>
+      <div class="pstep"><div class="pnum">01</div><div class="pline"></div><div class="pbody"><div class="pname">Data Input</div><div class="pdesc">Raw bytes or UTF-8. 2-byte length header prepended. Optional multi-frame sequence header.</div></div></div>
+      <div class="pstep"><div class="pnum">02</div><div class="pline"></div><div class="pbody"><div class="pname">Reed-Solomon ECC</div><div class="pdesc">GF(256), generator x⁸+x⁴+x³+x²+1. Parity appended per 255-byte block at chosen ECC level.</div></div></div>
+      <div class="pstep"><div class="pnum">03</div><div class="pline"></div><div class="pbody"><div class="pname">Byte Interleaving</div><div class="pdesc">Column-major interleave across RS blocks. Distributes burst errors from motion blur or occlusion.</div></div></div>
+      <div class="pstep"><div class="pnum">04</div><div class="pline"></div><div class="pbody"><div class="pname">Bit Packing → 3-bit Triples</div><div class="pdesc">LSB-first bit stream sliced into consecutive 3-bit symbols. Final symbol zero-padded if needed.</div></div></div>
+      <div class="pstep"><div class="pnum">05</div><div class="pline"></div><div class="pbody"><div class="pname">Color Assignment</div><div class="pdesc">Each triple (0–7) maps directly to CHROMACODE palette index.</div></div></div>
+      <div class="pstep"><div class="pnum">06</div><div class="pline"></div><div class="pbody"><div class="pname">Mask XOR</div><div class="pdesc">One of 4 masks applied to data cells. Mask chosen minimizing chi-square vs. uniform distribution.</div></div></div>
+      <div class="pstep"><div class="pnum">07</div><div class="pline" style="background:transparent"></div><div class="pbody"><div class="pname">Grid Placement</div><div class="pdesc">Row-major fill of data region (skipping structural cells). Structural cells placed over data.</div></div></div>
+    </div>
+    <div class="pipe-col">
+      <div class="pipe-col-head">← Decoding</div>
+      <div class="pstep"><div class="pnum">01</div><div class="pline"></div><div class="pbody"><div class="pname">Capture + Undistort</div><div class="pdesc">Camera frame acquired. Perspective homography computed from 3 finder pattern corner sets.</div></div></div>
+      <div class="pstep"><div class="pnum">02</div><div class="pline"></div><div class="pbody"><div class="pname">Grid Registration</div><div class="pdesc">Timing strips (row 7, col 7) pin cell boundaries to sub-pixel accuracy via 1D edge fit.</div></div></div>
+      <div class="pstep"><div class="pnum">03</div><div class="pline"></div><div class="pbody"><div class="pname">Color Calibration</div><div class="pdesc">Per-channel affine correction computed from calibration patch 8 reference colors.</div></div></div>
+      <div class="pstep"><div class="pnum">04</div><div class="pline"></div><div class="pbody"><div class="pname">Nearest-Neighbor Classify</div><div class="pdesc">Each cell sampled at centroid → nearest palette color in corrected Euclidean RGB.</div></div></div>
+      <div class="pstep"><div class="pnum">05</div><div class="pline"></div><div class="pbody"><div class="pname">Demask + Deinterleave</div><div class="pdesc">Mask pattern removed from data cells. Byte block order restored.</div></div></div>
+      <div class="pstep"><div class="pnum">06</div><div class="pline" style="background:transparent"></div><div class="pbody"><div class="pname">RS Correction + Output</div><div class="pdesc">Up to t = ⌊d/2⌋ symbol errors corrected per block. Length header stripped, data returned.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- §7 MASK PATTERNS -->
+<section>
+  <div class="sec-label">§ 07</div>
+  <h2>MASK PATTERNS</h2>
+  <p class="body">Masking applies a bitwise XOR to data cell color indices, preventing large monochromatic regions that confuse color classifiers. Four candidate masks are evaluated; the mask producing minimum chi-square deviation from a uniform distribution across all 8 colors is selected and its 2-bit ID stored in the format cells.</p>
+  <div class="three" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+    <div class="card-sm"><div class="k">MASK M0</div><div class="v">(row + col) % 2 == 0 → XOR 0b111</div></div>
+    <div class="card-sm"><div class="k">MASK M1</div><div class="v">col % 3 == 0 → XOR 0b101</div></div>
+    <div class="card-sm"><div class="k">MASK M2</div><div class="v">(row × col) % 7 &lt; 4 → XOR 0b011</div></div>
+    <div class="card-sm"><div class="k">MASK M3</div><div class="v">(row + col × 3) % 5 &lt; 3 → XOR 0b110</div></div>
+  </div>
+  <p class="body" style="font-size:12px">Mask XOR is only applied to <em>data</em> cells. All structural cells (finders, calibration, timing, format) are exempt and never masked.</p>
+</section>
+
+<!-- §8 IMPLEMENTATION NOTES -->
+<section>
+  <div class="sec-label">§ 08</div>
+  <h2>IMPLEMENTATION NOTES</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="card-sm"><div class="k">Minimum Cell Size</div><div class="v">6 px @ 1080p · 8 px @ 720p · 12 px recommended</div></div>
+    <div class="card-sm"><div class="k">Screen Requirements</div><div class="v">≥200 nits · sRGB color space · 60 Hz+ · No PWM dimming</div></div>
+    <div class="card-sm"><div class="k">Shooting Geometry</div><div class="v">0.3–2.0 m · ≤30° tilt · Auto-focus lock recommended</div></div>
+    <div class="card-sm"><div class="k">Ambient Conditions</div><div class="v">Indoor &lt;1,000 lux · Avoid direct sun on display surface</div></div>
+    <div class="card-sm"><div class="k">Quiet Zone</div><div class="v">2-cell Paper White border on all sides · Mandatory</div></div>
+    <div class="card-sm"><div class="k">Multi-Frame Streaming</div><div class="v">Frame index (8 bit) + total (8 bit) in format cells · 5–30 fps</div></div>
+    <div class="card-sm"><div class="k">Reed-Solomon Field</div><div class="v">GF(2⁸) · Primitive poly: x⁸+x⁴+x³+x²+1 (0x11D)</div></div>
+    <div class="card-sm"><div class="k">Error Budget</div><div class="v">H ECC: corrects 33% of data cells if misclassified</div></div>
+  </div>
+</section>
+
+<footer>CHROMACODE v1.0 · Open Specification · March 2026 · Air-Gap Screen-to-Camera Standard</footer>
+
+</div><!-- /wrap -->
+
+<script>
+const COLORS=['#0D0D0D','#F0F0F0','#E8281E','#1EC022','#1E3DE8','#F0D010','#0CD8E0','#D81CD0'];
+const CNAMES=['Ink Black','Paper White','Signal Red','Lime Green','Royal Blue','Solar Yellow','Aqua Cyan','Hot Magenta'];
+const CBITS=['000','001','010','011','100','101','110','111'];
+
+const FP=[
+  [2,2,2,2,2,2,2],
+  [2,0,0,0,0,0,2],
+  [2,0,1,1,1,0,2],
+  [2,0,1,4,1,0,2],
+  [2,0,1,1,1,0,2],
+  [2,0,0,0,0,0,2],
+  [2,2,2,2,2,2,2]
+];
+
+// Calibration patch: alternating B/W outer ring, all 8 colors inside diagonally
+const CAL=[
+  [0,1,0,1,0,1,0],
+  [1,2,3,4,5,6,1],
+  [0,7,0,1,2,3,0],
+  [1,6,7,0,1,2,1],
+  [0,5,6,7,3,1,0],
+  [1,4,5,6,7,0,1],
+  [0,1,0,1,0,1,0]
+];
+
+function buildGrid(){
+  const N=32, g=Array.from({length:N},()=>Array(N).fill(-1));
+
+  // Place finders & calibration
+  for(let r=0;r<7;r++) for(let c=0;c<7;c++){
+    g[r][c]=FP[r][c];
+    g[r][c+25]=FP[r][c];
+    g[r+25][c]=FP[r][c];
+    g[r+25][c+25]=CAL[r][c];
+  }
+
+  // Separators (white) around finders
+  for(let c=0;c<=7;c++){g[7][c]=1;g[24][c]=1}
+  for(let c=24;c<=31;c++){g[7][c]=1;g[24][c]=1}
+  for(let r=0;r<=7;r++){g[r][7]=1;g[r][24]=1}
+  for(let r=24;r<=31;r++){g[r][7]=1;g[r][24]=1}
+
+  // Timing strips: row 7 & col 7 between finders
+  for(let c=8;c<=23;c++) g[7][c]=(c%2===0)?0:1;
+  for(let r=8;r<=23;r++) g[r][7]=(r%2===0)?0:1;
+
+  // Format info (V1, M ECC, Mask 0) – encoded as color triples
+  // 6 cells: [8,8..10] and [8,21..23]
+  const fi=[5,3,0];
+  for(let i=0;i<3;i++){g[8][8+i]=fi[i];g[8][23-i]=fi[i]}
+
+  // Fill remaining data cells with seeded LFSR (simulated encoded data)
+  let s=0xABCD1234|0;
+  const rand8=()=>{s^=s<<13;s^=s>>17;s^=s<<5;return((s>>>0)%8)};
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(g[r][c]===-1) g[r][c]=rand8();
+
+  return g;
+}
+
+function drawGrid(cvs,data,rows,cols,cs,pad=0){
+  cvs.width=(cols+2*pad)*cs;
+  cvs.height=(rows+2*pad)*cs;
+  const ctx=cvs.getContext('2d');
+  if(pad){ctx.fillStyle=COLORS[1];ctx.fillRect(0,0,cvs.width,cvs.height)}
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const v=Array.isArray(data[0])?data[r][c]:data[r*cols+c];
+    ctx.fillStyle=COLORS[v];
+    ctx.fillRect((c+pad)*cs,(r+pad)*cs,cs,cs);
+  }
+  // Subtle cell borders (only for small grids)
+  if(cs>=16){
+    ctx.strokeStyle='rgba(0,0,0,.12)';ctx.lineWidth=.5;
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+      ctx.strokeRect((c+pad)*cs+.25,(r+pad)*cs+.25,cs-.5,cs-.5);
+  }
+}
+
+// Build and render barcode
+const grid=buildGrid();
+drawGrid(document.getElementById('bc'),grid,32,32,10,2);
+drawGrid(document.getElementById('fp'),FP,7,7,26);
+drawGrid(document.getElementById('cal'),CAL,7,7,26);
+
+// Build palette
+const pal=document.getElementById('palette');
+COLORS.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='swatch';
+  d.innerHTML=`<div class="color" style="background:${c}"></div>
+    <div class="info"><span class="cid">${i} · ${CBITS[i]}</span><br>${c}<br>${CNAMES[i]}</div>`;
+  pal.appendChild(d);
+});
+
+// Animate barcode with a subtle glow pulse
+const bcEl=document.getElementById('bc');
+let t=0;
+function pulse(){
+  t+=0.02;
+  bcEl.parentElement.style.boxShadow=`0 0 ${28+Math.sin(t)*10}px rgba(8,216,228,${0.06+Math.sin(t)*.03}),0 4px 20px rgba(0,0,0,.5)`;
+  requestAnimationFrame(pulse);
+}
+pulse();
+</script>
+</body>
+</html>
